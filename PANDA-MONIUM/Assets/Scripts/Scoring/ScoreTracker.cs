@@ -24,7 +24,7 @@ namespace Pandamonium
         public int GoodCount { get; private set; }
         public int MissCount { get; private set; }
 
-        /// <summary>Presses that hit no note (wrong key or mashing). They break the combo, nothing else.</summary>
+        /// <summary>Presses that hit no note (wrong key or mashing). They break the combo and cost points.</summary>
         public int StrayPressCount { get; private set; }
 
         public int HitCount => PerfectCount + GoodCount;
@@ -42,13 +42,15 @@ namespace Pandamonium
         public double MeanHitError => HitCount == 0 ? 0.0 : hitErrorSum / HitCount;
 
         /// <summary>
-        /// A press that hit no note: the combo breaks (so mashing every key can't keep one going),
-        /// but score, accuracy and max combo are untouched, so one accidental tap costs only the combo.
+        /// A press that hit no note: the combo breaks and the wrong-key penalty comes off the score
+        /// (never below 0), so mashing every key doesn't pay. Accuracy and max combo are untouched.
         /// </summary>
         public void AddStrayPress()
         {
             StrayPressCount++;
             Combo = 0;
+            Score -= rules.wrongKeyPenalty;
+            if (Score < 0) Score = 0;
         }
 
         /// <summary>Counts one judged note. Invalid results (no note judged) change nothing.</summary>

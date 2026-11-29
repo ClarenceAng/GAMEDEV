@@ -37,7 +37,7 @@ namespace Pandamonium.Tests
         }
 
         [UnityTest]
-        public IEnumerator AWrongKeyBreaksTheComboButCostsNothingElse()
+        public IEnumerator AWrongKeyBreaksTheComboAndCostsPoints()
         {
             yield return StartWithChart((1.0, 0), (1.5, 1), (2.0, 2), (3.0, 3));
             yield return WaitForSongTime(0.995);
@@ -50,16 +50,17 @@ namespace Pandamonium.Tests
             int scoreBefore = score.Stats.Score;
             int puffs = particles.MissPuffCount;
 
-            // F with no F note anywhere near: the combo breaks, nothing else changes.
+            // F with no F note anywhere near: the combo breaks and the penalty comes off the score.
             yield return WaitForSongTime(2.4);
             yield return Tap(LaneKey(3));
             Assert.AreEqual(0, score.Stats.Combo, "a wrong key should break the combo");
             Assert.AreEqual(3, score.Stats.MaxCombo);
-            Assert.AreEqual(scoreBefore, score.Stats.Score, "a wrong key shouldn't cost points");
+            Assert.AreEqual(scoreBefore - score.Rules.wrongKeyPenalty, score.Stats.Score, "a wrong key should cost the penalty");
             Assert.AreEqual(1.0, score.Stats.Accuracy, 1e-9, "a wrong key shouldn't cost accuracy");
             Assert.AreEqual(3, judged.Count, "a wrong key judged a note");
             Assert.AreEqual(1, score.Stats.StrayPressCount);
             StringAssert.Contains("WRONG KEY", feedback.JudgementLabel.text);
+            StringAssert.Contains("-" + score.Rules.wrongKeyPenalty, feedback.JudgementLabel.text);
             Assert.AreEqual(puffs + 1, particles.MissPuffCount, "no puff on the wrong lane");
             Assert.AreEqual("Miss", sfx.LastPlayed);
             Assert.AreEqual("", feedback.ComboLabel.text, "the combo counter should disappear");
@@ -93,6 +94,7 @@ namespace Pandamonium.Tests
             // next A note; beyond that every mash breaks the combo.
             Assert.LessOrEqual(score.Stats.MaxCombo, 2, "mashing kept a combo going");
             Assert.GreaterOrEqual(score.Stats.StrayPressCount, notes.Length * 3);
+            Assert.Less(score.Stats.Score, notes.Length * score.Rules.perfectPoints, "mashing should score less than clean play");
         }
 
         [UnityTest]

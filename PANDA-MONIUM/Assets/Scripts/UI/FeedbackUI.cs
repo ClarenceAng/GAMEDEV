@@ -7,7 +7,7 @@ namespace Pandamonium
     /// In-run timing feedback and score HUD:
     ///   - a PERFECT / GOOD / MISS word that pops in for each judgement and fades out, with an
     ///     EARLY or LATE hint when the press was off the beat, and MISS WRONG KEY for a press that
-    ///     hit no note (it breaks the combo);
+    ///     hit no note (it breaks the combo and shows the points it cost);
     ///   - the current combo, which punches on every hit and disappears when the combo breaks;
     ///   - the score card (score and accuracy so far).
     /// Everything updates from <see cref="ScoreManager"/>'s events only, and the animation runs on
@@ -64,7 +64,8 @@ namespace Pandamonium
         void OnStrayPressed(int lane, int brokenCombo)
         {
             judgementLabel.color = missColor;
-            judgementLabel.text = "MISS<size=50%>  WRONG KEY</size>";
+            int penalty = score.Rules.wrongKeyPenalty;
+            judgementLabel.text = penalty > 0 ? $"MISS<size=50%>  WRONG KEY  -{penalty}</size>" : "MISS<size=50%>  WRONG KEY</size>";
             judgementAge = 0f;
             ApplyJudgementAnimation();
             ShowStats(score.Stats);

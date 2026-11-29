@@ -135,7 +135,7 @@ namespace Pandamonium.Tests
         }
 
         [Test]
-        public void AStrayPressBreaksTheComboAndNothingElse()
+        public void AStrayPressBreaksTheComboAndCostsPoints()
         {
             var stats = Track(R(Judgement.Perfect), R(Judgement.Good), R(Judgement.Perfect));
             int score = stats.Score;
@@ -143,12 +143,22 @@ namespace Pandamonium.Tests
             stats.AddStrayPress();
             Assert.AreEqual(0, stats.Combo);
             Assert.AreEqual(3, stats.MaxCombo, "max combo keeps the run it reached");
-            Assert.AreEqual(score, stats.Score);
+            Assert.AreEqual(score - new ScoreRules().wrongKeyPenalty, stats.Score, "a wrong key costs the penalty");
             Assert.AreEqual(accuracy, stats.Accuracy);
             Assert.AreEqual(3, stats.JudgedCount, "a stray press judges no note");
             Assert.AreEqual(1, stats.StrayPressCount);
             stats.Add(R(Judgement.Perfect));
             Assert.AreEqual(1, stats.Combo, "the combo starts again from the next hit");
+        }
+
+        [Test]
+        public void TheWrongKeyPenaltyNeverTakesTheScoreBelowZero()
+        {
+            var stats = Track();
+            stats.AddStrayPress();
+            stats.AddStrayPress();
+            Assert.AreEqual(0, stats.Score);
+            Assert.AreEqual(2, stats.StrayPressCount);
         }
     }
 }

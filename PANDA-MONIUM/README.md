@@ -117,7 +117,7 @@ Tools/            generate_audio.py (song, chart and sound effects)
   0.16–0.22 s early counts as a Miss for that note (so mashing doesn't pay); earlier presses are ignored.
   A note nobody hits becomes a Miss 0.16 s after its time, and when the song ends every note still
   unjudged becomes a Miss before the results screen appears. Each note is judged exactly once and each
-  press judges at most one note, in its own lane only. A press that judges nothing breaks the combo.
+  press judges at most one note, in its own lane only. A press that judges nothing breaks the combo and costs 20 points.
 - **Timing option** (start screen, remembered): *Timing: Normal / Relaxed*. Relaxed widens every window by
   half (Perfect ±0.12 s, Good ±0.24 s) for practice; it applies from the next run, and the results screen
   notes "(Relaxed timing)".
@@ -133,8 +133,8 @@ Tunable on `Systems/Score` (`ScoreManager` → *Rules*). Stats change only when 
 
 | | |
 |---|---|
-| Points | Perfect 100, Good 60, Miss 0. No combo multiplier. |
-| Combo | +1 for each Perfect or Good; any Miss resets it to 0, and so does a wrong key (a press with no note in range in that lane: it shows MISS WRONG KEY and costs nothing else). So mashing every key can't keep a combo going. Max combo is the longest run. |
+| Points | Perfect 100, Good 60, Miss 0. No combo multiplier. A wrong key (a press with no note in range in that lane) costs 20 points; the score never goes below 0. |
+| Combo | +1 for each Perfect or Good; any Miss resets it to 0, and so does a wrong key (it shows MISS WRONG KEY -20). So mashing every key can't keep a combo going, and each extra key pressed costs points. Max combo is the longest run. |
 | Accuracy | (Perfect + Good) ÷ notes judged so far, shown rounded down to 0.1%. Every note is judged by the end, so the final accuracy is (Perfect + Good) ÷ total notes. Perfect vs Good timing counts in the score, not in accuracy. |
 | Grade | From the final accuracy: S ≥ 95%, A ≥ 85%, B ≥ 70%, C ≥ 50%, otherwise D. |
 

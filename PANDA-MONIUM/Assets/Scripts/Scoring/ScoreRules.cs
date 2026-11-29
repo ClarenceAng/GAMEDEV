@@ -21,6 +21,8 @@ namespace Pandamonium
     /// The scoring policy, tunable on <see cref="ScoreManager"/> in the Inspector. Defaults:
     ///   - Points: Perfect 100, Good 60, Miss 0. No combo multiplier.
     ///   - Combo: +1 per Perfect or Good; any Miss resets it to 0.
+    ///   - Wrong key (a press that hits no note): -20 points and the combo resets. The score
+    ///     never goes below 0.
     ///   - Accuracy = (Perfect + Good) / notes judged so far (100% before the first judgement).
     ///     Every note is judged by the end of the song, so the final accuracy is
     ///     (Perfect + Good) / total notes. Timing quality (Perfect vs Good) shows in the score,
@@ -37,6 +39,9 @@ namespace Pandamonium
         public int perfectPoints = 100;
         public int goodPoints = 60;
         public int missPoints = 0;
+
+        [Tooltip("Points taken off for a press that hits no note (wrong key or mashing). The score never goes below 0.")]
+        [Min(0)] public int wrongKeyPenalty = 20;
 
         [Tooltip("Any order. The highest band whose minimum the accuracy reaches wins.")]
         public GradeBand[] grades =

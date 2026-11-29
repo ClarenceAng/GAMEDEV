@@ -5,7 +5,7 @@ namespace Pandamonium
 {
     /// <summary>
     /// Keeps the run's score, combo and accuracy. Stats change only when <see cref="HitJudge"/>
-    /// judges a note, or reports a stray press (which only breaks the combo); never from time
+    /// judges a note, or reports a stray press (which breaks the combo and costs points); never from time
     /// passing or pausing. They start fresh with each run. The policy is in <see cref="ScoreRules"/>; the arithmetic in <see cref="ScoreTracker"/>.
     /// </summary>
     public class ScoreManager : MonoBehaviour
@@ -23,7 +23,7 @@ namespace Pandamonium
         /// <summary>Raised after a judgement has been added to <see cref="Stats"/>.</summary>
         public event Action<JudgeResult> Scored;
 
-        /// <summary>Raised after a stray press broke the combo: (lane, the combo it broke).</summary>
+        /// <summary>Raised after a stray press broke the combo and cost points: (lane, the combo it broke).</summary>
         public event Action<int, int> StrayPressed;
 
         /// <summary>Raised after a new run's empty <see cref="Stats"/> are in place.</summary>
