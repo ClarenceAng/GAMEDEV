@@ -25,6 +25,12 @@ namespace Pandamonium
         /// <summary>Raised once per note, when it is judged.</summary>
         public event Action<JudgeResult> NoteJudged;
 
+        /// <summary>
+        /// Raised for a press during a run that judged no note: nothing in that lane was in range
+        /// (a wrong key, or mashing). It judges nothing, but it breaks the combo (see ScoreTracker).
+        /// </summary>
+        public event Action<int> StrayPress;
+
         /// <summary>The windows this run is judged with (the player's timing option applied).</summary>
         public TimingWindows Windows => activeWindows ?? windows;
 
@@ -61,6 +67,7 @@ namespace Pandamonium
             if (playback == null || !clock.IsRunning || clock.IsPaused) return;
             var result = playback.TryHit(lane, clock.CurrentSongTime);
             if (result.IsValid) NoteJudged?.Invoke(result);
+            else StrayPress?.Invoke(lane);
         }
 
         void Update()
